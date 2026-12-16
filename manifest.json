@@ -1,11 +1,1 @@
-{
-  "name": "تقویم روزانه اتو پورمند",
-  "short_name": "اتو پورمند",
-  "lang": "fa",
-  "dir": "rtl",
-  "start_url": "./",
-  "display": "standalone",
-  "background_color": "#090909",
-  "theme_color": "#090909",
-  "icons": []
-}
+{"name":"تقویم روزانه اتو پورمند","short_name":"اتو پورمند","lang":"fa","dir":"rtl","start_url":"./","display":"standalone","background_color":"#0d111b","theme_color":"#0d111b"}
