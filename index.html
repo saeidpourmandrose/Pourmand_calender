@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<title>تقویم روزانه اتو پورمند</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--gold:#d6b35d;--bg:#090909;--panel:#151515}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 50% 0,#292313 0,#090909 52%);color:#f7f1df;font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+main{max-width:560px;margin:auto;padding:22px 16px 38px}
+.brand{text-align:center;padding:18px 8px 20px}
+.logo{width:64px;height:64px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;margin:0 auto 12px;color:var(--gold);font-size:27px}
+h1{font-size:23px;letter-spacing:1px;margin:0;color:var(--gold)} .sub{font-size:11px;letter-spacing:3px;color:#c7b987;margin-top:7px}
+.panel{background:linear-gradient(145deg,#191919,#0e0e0e);border:1px solid #6c5727;border-radius:20px;padding:18px;margin:12px 0;box-shadow:0 12px 35px #0008}
+h2{font-size:15px;color:var(--gold);margin:0 0 15px}
+.dates{display:grid;grid-template-columns:1fr;gap:11px}
+.date{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff15;padding:8px 2px}
+.date:last-child{border:0}.date span{color:#c7c0ad;font-size:13px}.date strong{font-size:17px}
+.quote{text-align:center;font-size:19px;line-height:1.9;color:#f3dfaa;min-height:62px}
+button{border:0;border-radius:13px;padding:15px 16px;font-weight:bold;font-size:15px;cursor:pointer;width:100%;margin-top:10px}
+.primary{background:linear-gradient(110deg,#f0d58b,#b38a36);color:#17120a}
+.secondary{background:#24211a;color:#f1d78f;border:1px solid #705a2b}
+.hint{color:#9e9889;font-size:11px;line-height:1.8;text-align:center;margin-top:13px}
+canvas{width:100%;height:auto;border-radius:13px;display:block;background:#111}
+#status{font-size:12px;color:#d9c58f;text-align:center;min-height:20px;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<header class="brand">
+ <div class="logo">پ</div>
+ <h1>اتو پورمند</h1><div class="sub">AUTO POURMAND</div>
+</header>
+<section class="panel">
+ <h2>تاریخ امروز</h2>
+ <div class="dates">
+  <div class="date"><span>شمسی</span><strong id="solar">—</strong></div>
+  <div class="date"><span>قمری</span><strong id="lunar">—</strong></div>
+  <div class="date"><span>میلادی</span><strong id="greg">—</strong></div>
+ </div>
+</section>
+<section class="panel">
+ <h2>پیام امروز</h2>
+ <div class="quote" id="quote">روزتون پربرکت، معاملاتتون پرسود</div>
+</section>
+<section class="panel">
+ <h2>پیش‌نمایش تصویر امروز</h2>
+ <canvas id="art" width="1080" height="1350"></canvas>
+ <button class="primary" id="make">تولید تصویر امروز</button>
+ <button class="secondary" id="save">ذخیره تصویر در گوشی</button>
+ <button class="secondary" id="share">اشتراک‌گذاری تصویر</button>
+ <div id="status"></div>
+ <div class="hint">برای استفاده از عکس واقعی نمایشگاه، فایل عکس را با نام <b>building.jpg</b> کنار فایل index.html قرار بده.</div>
+</section>
+</main>
+<script>
+const messages=[
+"روزتون پربرکت، معاملاتتون پرسود",
+"با آرزوی روزی سرشار از آرامش و برکت",
+"اعتماد شما، سرمایه ارزشمند ماست",
+"امروزتان پر از خبرهای خوب و معامله‌های عالی",
+"به امید لبخند رضایت شما؛ روزتون بخیر",
+"خداوند به کسب‌وکار و زندگیتون برکت بده",
+"شروعی تازه، فرصت‌هایی تازه؛ روزتون پربرکت",
+"همراهی شما افتخار ماست؛ روز خوبی داشته باشید"
+];
+const faDate=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'long',day:'numeric'});
+const hijriDate=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{year:'numeric',month:'long',day:'numeric'});
+const gregDate=new Intl.DateTimeFormat('en-GB',{year:'numeric',month:'long',day:'numeric'});
+const today=new Date();
+const solar=faDate.format(today), lunar=hijriDate.format(today), greg=gregDate.format(today);
+const quote=messages[Math.floor((Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())/86400000))%messages.length];
+document.getElementById('solar').textContent=solar;
+document.getElementById('lunar').textContent=lunar;
+document.getElementById('greg').textContent=greg;
+document.getElementById('quote').textContent=quote;
+const canvas=document.getElementById('art'),ctx=canvas.getContext('2d');
+let building=new Image(); building.src='building.jpg';
+function roundedRect(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);c.stroke();}
+function draw(){
+ const w=canvas.width,h=canvas.height;
+ let g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#262013');g.addColorStop(.48,'#101010');g.addColorStop(1,'#050505');
+ ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ if(building.complete&&building.naturalWidth){
+  const scale=Math.max(w/building.width,h/building.height),sw=building.width*scale,sh=building.height*scale;
+  ctx.globalAlpha=.43;ctx.drawImage(building,(w-sw)/2,(h-sh)/2,sw,sh);ctx.globalAlpha=1;
+  let shade=ctx.createLinearGradient(0,0,0,h);shade.addColorStop(0,'#0009');shade.addColorStop(.55,'#0005');shade.addColorStop(1,'#000d');ctx.fillStyle=shade;ctx.fillRect(0,0,w,h);
+ } else {
+  ctx.strokeStyle='#8c7136';ctx.lineWidth=3;ctx.strokeRect(90,420,900,570);
+  ctx.fillStyle='#b89a56';ctx.font='bold 54px Tahoma';ctx.textAlign='center';ctx.fillText('AUTO POURMAND',540,680);
+  ctx.font='34px Tahoma';ctx.fillStyle='#d7c18a';ctx.fillText('ساختمان نمایشگاه شما',540,750);
+ }
+ ctx.strokeStyle='#d6b35d';ctx.lineWidth=5;roundedRect(ctx,42,42,w-84,h-84,28);
+ ctx.fillStyle='#e2c477';ctx.textAlign='center';
+ ctx.font='bold 76px Tahoma';ctx.fillText('اتو پورمند',540,170);
+ ctx.font='34px Arial';ctx.fillText('AUTO POURMAND',540,225);
+ ctx.fillStyle='#fff4d8';ctx.font='bold 54px Tahoma';ctx.fillText(solar,540,1080);
+ ctx.font='38px Tahoma';ctx.fillStyle='#e1d4b2';ctx.fillText('قمری: '+lunar,540,1150);
+ ctx.fillText('میلادی: '+greg,540,1210);
+ ctx.fillStyle='#f0d58b';ctx.font='bold 43px Tahoma';
+ wrapText(quote,540,1320,900,58);
+}
+function wrapText(text,x,y,maxWidth,lineHeight){
+ const words=text.split(' ');let line='',lines=[];
+ for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}
+ if(line)lines.push(line);
+ const start=y-(lines.length-1)*lineHeight/2;
+ lines.forEach((l,i)=>ctx.fillText(l,x,start+i*lineHeight));
+}
+building.onload=draw;building.onerror=draw;draw();
+document.getElementById('make').onclick=()=>{draw();document.getElementById('status').textContent='تصویر امروز آماده شد.'};
+document.getElementById('save').onclick=()=>{
+ draw();canvas.toBlob(blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='auto-pourmand-'+today.toISOString().slice(0,10)+'.png';a.click();URL.revokeObjectURL(a.href);document.getElementById('status').textContent='تصویر ذخیره شد.'},'image/png')
+};
+document.getElementById('share').onclick=async()=>{
+ draw();canvas.toBlob(async blob=>{
+  const file=new File([blob],'auto-pourmand.png',{type:'image/png'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:'تقویم روزانه اتو پورمند'});else document.getElementById('status').textContent='از دکمه ذخیره استفاده کن و تصویر را در تلگرام بفرست.'}
+  catch(e){document.getElementById('status').textContent='اشتراک‌گذاری لغو شد.'}
+ },'image/png')
+};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
